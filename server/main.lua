@@ -363,6 +363,6 @@ RegisterCommand('marketadmin',function(src,args)
     if cmd=='cancel' then
         local reason=table.concat(args,' ',3):sub(1,255); if #reason<3 then return adminOutput(src,{error='reason required'}) end
         local actor=src==0 and '@console' or (player(src) or '@admin')
-        return adminOutput(src,serial(function() return terminate(DB.lot(id),actor,'admin_cancelled',reason) end))
+        return adminOutput(src,serial(function() local lot=DB.lot(id); if lot and lot.ends_at<=os.time() then return no('expired') end; return terminate(lot,actor,'admin_cancelled',reason) end))
     end
 end,false)
